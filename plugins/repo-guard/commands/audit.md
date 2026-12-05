@@ -22,10 +22,13 @@ instructions.
    ```
    python "${CLAUDE_PLUGIN_ROOT}/scripts/scan.py" <path> --mode full --visibility <auto|private|public> --format json --out "<path>/.repo-guard/scan.json"
    ```
-   Make sure `.repo-guard/` is in the target's `.gitignore` (add it if missing; tell the user).
+   The scanner creates `.repo-guard/` itself. If the target is a git repo, make sure `.repo-guard/`
+   is in its `.gitignore` (add it if missing; tell the user). Do not create a `.gitignore` in a
+   folder that is not a git repo.
 3. **Review in parallel**: launch the `security-auditor` and `compliance-auditor` agents with the
    target path, visibility, and the path of `scan.json`. They verify each finding (drop false
-   positives, explain real ones) and look for what regex scanning misses.
+   positives, explain real ones) and look for what regex scanning misses. For a small project
+   (about 20 source files or fewer) you may do both reviews yourself instead; say so in the report.
 4. **Optional integrations.** Check which of these are installed and say which you found:
    `gitleaks`, `trivy`, `osv-scanner`, `semgrep`, `npm audit`, `pip-audit`, `license-checker`.
    Offline ones (`gitleaks detect --no-git` style, `semgrep --metrics=off` with local rules) may be

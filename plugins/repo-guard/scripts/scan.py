@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 DISCLAIMER = (
     "This report was generated automatically by repo-guard and reviewed by an AI assistant. "
@@ -50,6 +50,7 @@ TEXT_EXT_BLOCKLIST = {
     ".rbxm", ".uasset", ".umap", ".ttf", ".otf", ".woff", ".woff2", ".pdf", ".docx", ".xlsx",
 }
 DOC_EXT = {".md", ".markdown", ".txt", ".rst", ".adoc", ".html", ".htm"}
+AI_ASSISTANT_FILES = re.compile(r"(^|/)(CLAUDE(\.local)?\.md|AGENTS\.md|GEMINI\.md|\.cursorrules|copilot-instructions\.md|\.claude/.*|\.cursor/.*)$", re.I)
 IGNORE_LINE = re.compile(r"repo-guard:\s*ignore(?!-file)")
 IGNORE_FILE = re.compile(r"repo-guard:\s*ignore-file")
 SEV_ORDER = {"critical": 4, "high": 3, "medium": 2, "low": 1, "info": 0}
@@ -347,7 +348,8 @@ class Scanner:
                 if not is_doc:  # docs describe things; code does them
                     self._privacy_signals(rel, text)
                     self._third_party(rel, text)
-                for m in TRADEMARK_NAMES.finditer(text[:200_000]):
+                # assistant config files (CLAUDE.md, AGENTS.md...) name tools, not your product branding
+                for m in ([] if AI_ASSISTANT_FILES.search(rel) else TRADEMARK_NAMES.finditer(text[:200_000])):
                     self.inventory["trademark_mentions"].add(m.group(1).lower())
             if self.want("license"):
                 self._manifest(path, rel, name, text)
@@ -698,7 +700,8 @@ class Scanner:
         all_legal = self._doc_text("license") + self._doc_text("eula") + self._doc_text("terms") + self._doc_text("disclaimer") + readme
         if (inv["legal_docs"]["eula"] or inv["legal_docs"]["terms"] or self.visibility == "private") and not re.search(
                 r"(?i)as is|without warranty|warranty of any kind", all_legal):
-            self.add("legal-doc", "medium", "No warranty disclaimer found",
+            ships = bool(inv["legal_docs"]["eula"] or inv["legal_docs"]["terms"] or distributed or self.visibility != "private")
+            self.add("legal-doc", "medium" if ships else "low", "No warranty disclaimer found",
                      recommendation="Add an \"AS IS\" / no-warranty clause and a limitation of liability to your LICENSE/EULA/terms.")
         tms = inv["trademark_mentions"] & {k.lower() for k in ("roblox", "minecraft", "mojang", "unity", "unreal", "steam", "discord",
                                                                  "nintendo", "playstation", "xbox", "tetris", "openai", "anthropic", "claude", "chatgpt")}
@@ -824,6 +827,7 @@ def main(argv=None) -> int:
     else:
         text = json.dumps(to_sarif(r), indent=2)
     if a.out:
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(text, encoding="utf-8")
         print(f"repo-guard: wrote {a.out} ({sum(r['summary'].values())} findings)")
     else:

@@ -1,6 +1,6 @@
 {
   "name": "repo-guard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Offline security and license/EULA audits for public repos and private projects: secrets, risky code, dependency licenses, copyleft risk, missing LICENSE/EULA, unlicensed assets.",
   "author": {
     "name": "EngineGames-Development",
