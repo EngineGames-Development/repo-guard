@@ -1,0 +1,20 @@
+{
+  "name": "repo-guard",
+  "version": "0.1.0",
+  "description": "Offline security and license/EULA audits for public repos and private projects: secrets, risky code, dependency licenses, copyleft risk, missing LICENSE/EULA, unlicensed assets.",
+  "author": {
+    "name": "EngineGames-Development",
+    "url": "https://github.com/EngineGames-Development"
+  },
+  "keywords": [
+    "security",
+    "license",
+    "eula",
+    "audit",
+    "secrets",
+    "compliance"
+  ],
+  "homepage": "https://github.com/EngineGames-Development/repo-guard",
+  "repository": "https://github.com/EngineGames-Development/repo-guard",
+  "license": "MIT"
+}

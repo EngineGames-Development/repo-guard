@@ -1,0 +1,16 @@
+#!/bin/sh
+# repo-guard pre-commit hook: blocks commits whose staged files contain secrets or
+# sensitive files (high severity and above). Bypass once with: git commit --no-verify
+SCANNER="${REPO_GUARD_SCANNER:-{{SCANNER_PATH}}}"
+PY=$(command -v python3 || command -v python)
+[ -z "$PY" ] && { echo "repo-guard: python not found, skipping"; exit 0; }
+[ -f "$SCANNER" ] || { echo "repo-guard: scanner not found at $SCANNER, skipping"; exit 0; }
+"$PY" "$SCANNER" . --mode security --staged --format md --fail-on high > .git/repo-guard-last.md
+status=$?
+if [ $status -ne 0 ]; then
+  echo "repo-guard: commit blocked - possible secrets or sensitive files:"
+  grep -E '^\- \*\*\[(CRITICAL|HIGH)\]' .git/repo-guard-last.md
+  echo "Full report: .git/repo-guard-last.md"
+  exit 1
+fi
+exit 0

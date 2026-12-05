@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.repo-guard/
+.env
+.env.*
+!.env.example
