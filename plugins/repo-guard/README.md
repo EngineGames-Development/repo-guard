@@ -5,8 +5,9 @@ for public repositories and private projects alike.
 
 repo-guard adds slash commands, auditor agents and safety hooks to Claude Code. A
 standard-library-only Python scanner does the deterministic work locally; Claude agents verify
-the findings, look for what pattern matching misses, and write a professional report. Your code
-never leaves your machine.
+the findings, look for what pattern matching misses, and write a professional report. The scanner
+never sends anything over the network; see [Privacy and data flow](#privacy-and-data-flow) for what
+the AI review and optional tools do.
 
 > **Disclaimer.** repo-guard is an automated aid. Its output is not legal advice, not a security
 > certification and not a guarantee of compliance. Automated scanning misses issues and reports
@@ -44,7 +45,8 @@ Agents: `security-auditor`, `compliance-auditor`.
 
 Tune with environment variables: `REPO_GUARD_HOOKS=off` disables them,
 `REPO_GUARD_BLOCK_ON=critical|high|medium` sets the threshold. The hooks fail open: an internal
-error never blocks your work.
+error never blocks your work. They read the affected files locally and write nothing; when they
+block, their message (with secrets masked) is shown to Claude.
 
 ## Integrations
 
@@ -87,16 +89,32 @@ python plugins/repo-guard/scripts/scan.py PATH [--mode full|security|license|leg
 - Add `repo-guard: ignore-file` in the first lines of a file to skip it.
 - List globs in a `.repo-guardignore` file at the project root (for example `tests/fixtures/*`).
 
+If the folder you scan only wraps a single project folder (no project files of its own), the
+scanner scans that project folder instead and says so; `--no-descend` turns this off.
+
 Visibility `auto` treats a project as private when `package.json` has `"private": true`, the
 license is proprietary or an EULA exists, or the git repo has no remote.
 
-## Privacy
+## Privacy and data flow
 
-- Everything runs locally; the scanner uses only the Python standard library and makes no
-  network calls.
-- Secret values are masked in every output (`AKIA**************OP`).
-- Reports go to `.repo-guard/` in the scanned project; add it to `.gitignore` (the audit command
-  does this for you).
+- **Scanner and hooks:** run locally, use only the Python standard library, and make no network
+  calls.
+- **AI review:** the commands and agents run inside Claude Code. Files Claude reads during a
+  review are processed by the model provider your Claude Code is configured to use (Anthropic, or
+  Amazon Bedrock / Google Vertex AI), under your agreement with that provider. repo-guard sends
+  nothing anywhere itself.
+- **Optional external tools** (npm audit, pip-audit, osv-scanner, trivy) contact package
+  registries or vulnerability databases and send dependency names and versions. The audit only
+  runs them after you approve.
+- **CI template:** uploads findings (SARIF) to GitHub Code Scanning and a report artifact to your
+  GitHub Actions run. Remove those steps if you do not want findings stored on GitHub.
+- **Masking:** detected secret values are masked wherever the scanner prints them
+  (`AKIA**************OP`), including inside quoted code lines. Masking is pattern-based, so an
+  unusual secret format may not be recognized.
+- **Files written:** the scanner writes only the `--out` file. Commands may write
+  `.repo-guard/` (reports) and add it to `.gitignore` in git repos (`/repo-guard:audit`), write
+  legal drafts to the project root after showing you the list (`/repo-guard:legal-docs`), and add
+  a workflow or pre-commit hook (`/repo-guard:ci-setup`).
 
 ## Limitations
 
@@ -117,7 +135,8 @@ lawyer in your jurisdiction before use.
 repo-guard is an independent project and is not affiliated with, endorsed by, or sponsored by
 Anthropic or any company, platform or product it mentions (including Roblox, Unity, Epic Games,
 Mojang/Microsoft, Valve, Discord, OpenAI, Google, Apple or The Tetris Company). All trademarks are
-the property of their respective owners and are used only to identify compatibility.
+the property of their respective owners and are used only to identify the products, services and
+formats repo-guard detects or works with. Claude and Claude Code are trademarks of Anthropic.
 
 ## License
 

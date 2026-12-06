@@ -19,6 +19,8 @@ These Terms govern your use of [[PRODUCT]] provided by [[OWNER]]. By using it yo
 8. **Disclaimer.** The service is provided "AS IS" without warranties of any kind, to the extent
    permitted by law.
 9. **Limitation of liability.** [[Mirror the EULA clause.]]
-10. **Changes.** We may update these Terms; material changes will be announced [[how]].
+10. **Changes.** We may update these Terms; material changes will be announced [[how, and how far in
+    advance]]. [[By continuing to use the service after the changes take effect you accept them / We
+    will ask for your consent where the law requires it.]]
 11. **Governing law.** [[JURISDICTION]].
 12. **Contact.** [[CONTACT_EMAIL]]

@@ -44,9 +44,12 @@ MAXIMUM EXTENT PERMITTED BY LAW.
 ## 9. Limitation of liability
 TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE ARE NOT LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL,
 CONSEQUENTIAL OR PUNITIVE DAMAGES, OR LOSS OF DATA, PROFITS OR GOODWILL. OUR TOTAL LIABILITY IS
-LIMITED TO THE AMOUNT YOU PAID FOR THE SOFTWARE IN THE 12 MONTHS BEFORE THE CLAIM. Some
-jurisdictions do not allow these limitations; in that case they apply only to the extent allowed.
-Nothing in this Agreement limits rights you have as a consumer under mandatory law.
+LIMITED TO [[THE GREATER OF THE AMOUNT YOU PAID FOR THE SOFTWARE IN THE 12 MONTHS BEFORE THE CLAIM
+OR AMOUNT X]]. Nothing in this Agreement excludes or limits liability that cannot be excluded or
+limited by law, such as liability for death or personal injury caused by negligence, for fraud,
+or for intentional misconduct or gross negligence. Some jurisdictions do not allow these
+limitations; in that case they apply only to the extent allowed. Nothing in this Agreement limits
+rights you have as a consumer under mandatory law.
 
 ## 10. Governing law
 This Agreement is governed by the laws of [[JURISDICTION]], excluding its conflict-of-law rules.

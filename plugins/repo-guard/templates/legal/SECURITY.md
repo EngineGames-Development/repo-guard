@@ -1,3 +1,5 @@
+> DRAFT generated with repo-guard. Not legal advice. Have a qualified lawyer review before publishing.
+
 # Security Policy
 
 ## Supported versions

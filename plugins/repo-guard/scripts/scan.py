@@ -3,8 +3,8 @@
 
 repo-guard: ignore-file  (this file contains detection patterns, not real findings)
 
-Standard library only. Never sends code or findings anywhere. Secret values are
-always masked in output.
+Standard library only. Never sends code or findings anywhere. Secret values the
+scanner recognizes are masked in all output, including inside quoted code lines.
 
 Usage:
   python scan.py [PATH] [--mode full|security|license|legal]
@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 
 DISCLAIMER = (
     "This report was generated automatically by repo-guard and reviewed by an AI assistant. "
@@ -176,26 +176,26 @@ DATA_COLLECTION = [
 # --------------------------------------------------------------------------- third-party terms
 THIRD_PARTY_TERMS = [
     ("Roblox", r"(?i)\b(game:GetService|RemoteEvent|DataStoreService|rbxasset|roblox)\b|\.rbxlx?$|default\.project\.json|wally\.toml",
-     "Roblox Terms of Use, Community Standards and Creator/Developer terms; experiences are used by minors (age guidelines, chat filtering via TextService, no off-platform links, monetization rules)."),
+     "Roblox Terms of Use, Community Standards and creator/developer terms. Many players are minors: check the age guidelines, text filtering of user text (TextService), restrictions on directing users off-platform, and monetization rules."),
     ("Unity", r"(?i)UnityEngine|ProjectSettings/ProjectVersion\.txt|Packages/manifest\.json",
-     "Unity Editor Software Terms / Unity Terms of Service (plan revenue thresholds, splash screen rules, Asset Store EULA for bought assets)."),
+     "Unity Editor Software Terms / Unity Terms of Service: check current plan eligibility and splash-screen terms for your Unity version, and the Asset Store EULA for purchased assets."),
     ("Unreal Engine", r"(?i)\.uproject$|UCLASS\(|UPROPERTY\(|Unreal Engine",
-     "Unreal Engine EULA (royalty above revenue threshold, notice requirements, restrictions on distributing engine source)."),
+     "Unreal Engine EULA: royalties may apply to games and certain other products above a revenue threshold; there are notice requirements and limits on sharing engine source. Check the current EULA for your use case."),
     ("Godot", r"(?i)project\.godot|extends Node2D|extends Node3D", "Godot is MIT; include the Godot license and third-party notices with exports."),
     ("Minecraft / Mojang", r"(?i)net\.minecraft|net\.fabricmc|net\.minecraftforge|mixin|mojang|minecraft",
-     "Minecraft EULA and Usage Guidelines (no distributing Mojang code/assets, monetization limits, no implied affiliation; mods/clients must not give unfair advantages on servers whose rules forbid it)."),
+     "Minecraft EULA and Usage Guidelines: limits on distributing Mojang code/assets, monetization rules, no implied affiliation. Separately, individual servers set their own rules on modified clients."),
     ("Discord API", r"(?i)discord\.js|discord\.py|discordgo|JDA|discord\.com/api",
-     "Discord Developer Terms of Service and Developer Policy (privacy policy required for apps handling user data, no data selling, rate limits)."),
+     "Discord Developer Terms of Service and Developer Policy: see them for data-use, privacy-policy and rate-limit requirements."),
     ("OpenAI API", r"(?i)api\.openai\.com|from openai import|require\(['\"]openai|\"openai\":",
-     "OpenAI Terms of Use, Usage Policies and Services Agreement (disclose AI use, content policy, data handling)."),
+     "OpenAI Terms of Use, Usage Policies and Services Agreement: content rules, data handling, and disclosing AI use where the policies require it."),
     ("Anthropic API", r"(?i)api\.anthropic\.com|@anthropic-ai/sdk|import anthropic|from anthropic",
      "Anthropic Usage Policy and Commercial/Consumer Terms (acceptable use, disclose AI interaction where required)."),
     ("Google APIs / Firebase", r"(?i)googleapis\.com|firebase|google-services\.json|GoogleService-Info\.plist",
      "Google APIs Terms of Service, Firebase terms, and Google API Services User Data Policy (limited use, privacy policy disclosure)."),
     ("Steamworks", r"(?i)steamworks|steam_api|Steamworks\.NET|steam_appid\.txt",
-     "Steamworks SDK Access Agreement / Steam Distribution Agreement (SDK redistribution limits, NDA material)."),
+     "Steamworks SDK Access Agreement / Steam Distribution Agreement: limits on redistributing the SDK; some SDK materials may be confidential."),
     ("Apple App Store", r"(?i)Info\.plist|\.xcodeproj|StoreKit|NSUserTrackingUsageDescription",
-     "Apple Developer Program License Agreement and App Store Review Guidelines (privacy nutrition labels, App Tracking Transparency, account deletion)."),
+     "Apple Developer Program License Agreement and App Store Review Guidelines: privacy labels, App Tracking Transparency, and in-app account deletion for apps that let users create accounts."),
     ("Google Play", r"(?i)AndroidManifest\.xml|com\.android\.billingclient|play-services",
      "Google Play Developer Distribution Agreement and Developer Program Policies (Data safety form, privacy policy link, Families policy)."),
     ("Microsoft / Xbox / GitHub", r"(?i)Microsoft\.Xbox|PlayFab|XboxLive|octokit|api\.github\.com",
@@ -203,7 +203,7 @@ THIRD_PARTY_TERMS = [
     ("Twitch / YouTube / Spotify", r"(?i)api\.twitch\.tv|youtube/v3|googleapis\.com/youtube|api\.spotify\.com",
      "Platform developer agreements (branding, data retention and caching limits)."),
     ("Blender", r"(?i)\bimport bpy\b|bl_info\s*=",
-     "Blender is GPL; Python add-ons that import bpy are generally treated as GPL-covered when distributed."),
+     "Blender is GPL; per the Blender Foundation's licensing guidance, distributed add-ons that use bpy are generally treated as GPL-covered."),
     ("Fonts", r"(?i)\.(ttf|otf|woff2?)$", "Font files require a license that allows embedding/redistribution (check OFL, Apache or the vendor EULA)."),
 ]
 TRADEMARK_NAMES = re.compile(
@@ -277,7 +277,8 @@ class Scanner:
     def add(self, category, severity, title, file=None, line=None, detail="", recommendation="", rule=None):
         self.findings.append({
             "category": category, "severity": severity, "title": title, "file": file, "line": line,
-            "detail": detail, "recommendation": recommendation, "rule": rule or category,
+            # redact: never let a raw secret through, whatever the rule
+            "detail": redact(detail), "recommendation": recommendation, "rule": rule or category,
         })
 
     def want(self, area: str) -> bool:
@@ -322,6 +323,7 @@ class Scanner:
             name = path.name
             ext = path.suffix.lower()
             self.inventory["files_scanned"] += 1
+            self.inventory.setdefault("file_names", set()).add(name)
 
             self._classify_legal(path, rel, name)
 
@@ -663,7 +665,8 @@ class Scanner:
             self.add("privacy", "high", "Code collects or processes user data but there is no privacy policy",
                      detail="signals: " + ", ".join(sorted(dc)),
                      recommendation="Publish a privacy policy (what is collected, why, legal basis, retention, third parties, "
-                                    "user rights, contact). Required by GDPR/CCPA, app stores and most platform terms.")
+                                    "user rights, contact). Commonly required: GDPR transparency duties, CCPA for covered businesses, "
+                                    "app-store and platform rules.")
         elif privacy:
             checks = {
                 "analytics": r"(?i)analytic",
@@ -711,17 +714,22 @@ class Scanner:
                      recommendation="Add e.g. \"Not affiliated with or endorsed by X. X is a trademark of its owner.\" "
                                     "Avoid using third-party names or logos in your product name.")
             if "tetris" in tms:
-                self.add("third-party-terms", "medium", "\"Tetris\" is a registered trademark (The Tetris Company)",
-                         recommendation="Do not use the name, logo or trade dress in a distributed game without a license.")
+                in_name = "tetris" in self.root.name.lower() or any("tetris" in p.lower() for p in self.inventory.get("file_names", ()))
+                self.add("third-party-terms", "medium" if in_name else "low",
+                         "\"Tetris\" is a trademark" + (" used in the project or file names" if in_name else " (mentioned)"),
+                         recommendation="Its owner/licensor actively enforces the name and the game's look and feel. "
+                                        "Do not use the name, logo or distinctive look in a distributed game without a license.")
         for platform, files in inv["third_party_platforms"].items():
             note = next(n for p, _, n in THIRD_PARTY_TERMS if p == platform)
             self.add("third-party-terms", "info", f"Uses {platform}: review its terms", sorted(files)[0],
-                     detail=f"{len(files)} file(s)", recommendation=note)
+                     detail=f"{len(files)} file(s)",
+                     recommendation=note + " (Summary only; read the current official terms.)")
 
     # ------------------------------------------------------------------ output
     def result(self) -> dict:
         inv = dict(self.inventory)
         inv["trademark_mentions"] = sorted(inv["trademark_mentions"])
+        inv.pop("file_names", None)
         inv["data_collection"] = {k: sorted(v)[:10] for k, v in inv["data_collection"].items()}
         inv["third_party_platforms"] = {k: sorted(v)[:10] for k, v in inv["third_party_platforms"].items()}
         findings = sorted(self.findings, key=lambda f: (-SEV_ORDER[f["severity"]], f["category"], f["file"] or "", f["line"] or 0))
@@ -732,6 +740,21 @@ class Scanner:
             "root": self.root.name, "mode": self.mode, "visibility": getattr(self, "visibility", "unknown"),
             "summary": counts, "findings": findings, "inventory": inv, "disclaimer": DISCLAIMER,
         }
+
+
+def redact(text: str) -> str:
+    """Mask every secret-looking value inside free text (e.g. a code line quoted as evidence)."""
+    if not text:
+        return text
+    for rule, _sev, rx in SECRET_RULES:
+        if rule == "generic-secret-assignment":
+            text = re.sub(rx, lambda m: m.group(0).replace(m.group(1), mask(m.group(1))), text)
+        else:
+            text = re.sub(rx, lambda m: m.group(0) if "*" * 4 in m.group(0) else mask(m.group(0)), text)
+    # bearer/basic tokens in headers that match no specific rule
+    text = re.sub(r"(?i)\b(bearer|basic|token)\s+([A-Za-z0-9._~+/=\-]{12,})",
+                  lambda m: f"{m.group(1)} {mask(m.group(2))}", text)
+    return text
 
 
 def mask(v: str) -> str:
@@ -789,8 +812,34 @@ def to_sarif(r: dict) -> dict:
             res["locations"] = [loc]
         results.append(res)
     return {"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0",
-            "runs": [{"tool": {"driver": {"name": "repo-guard", "version": r["version"], "rules": list(rules.values())}},
-                      "results": results}]}
+            "runs": [{"tool": {"driver": {"name": "repo-guard", "version": r["version"],
+                                          "informationUri": "https://github.com/EngineGames-Development/repo-guard",
+                                          "rules": list(rules.values())}},
+                      "results": results, "properties": {"disclaimer": r["disclaimer"]}}]}
+
+
+PROJECT_MARKERS = re.compile(r"^(LICEN[CS]E.*|COPYING.*|EULA.*|README.*|package\.json|pyproject\.toml|setup\.py|requirements.*\.txt|"
+                             r"Cargo\.toml|go\.mod|.*\.(csproj|sln|uproject)|project\.godot|default\.project\.json|build\.gradle.*|Makefile|CMakeLists\.txt)$", re.I)
+
+
+def descend_wrapper(root: Path) -> Path:
+    """If `root` only wraps one project folder (no project files of its own, one visible subfolder),
+    scan that folder instead, so its LICENSE/README count as the project's legal documents."""
+    root = root.resolve()
+    try:
+        entries = list(root.iterdir())
+    except OSError:
+        return root
+    if (root / ".git").exists():
+        return root
+    dirs = [e for e in entries if e.is_dir() and not e.name.startswith(".") and e.name not in SKIP_DIRS]
+    files = [e for e in entries if e.is_file()]
+    if len(dirs) == 1 and not any(PROJECT_MARKERS.match(f.name) for f in files) \
+            and not any(f.suffix.lower() not in DOC_EXT for f in files):
+        print(f"repo-guard: {root.name} only wraps one project folder; scanning {dirs[0].name} "
+              f"(use --no-descend to scan the wrapper itself)", file=sys.stderr)
+        return dirs[0]
+    return root
 
 
 def main(argv=None) -> int:
@@ -802,6 +851,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out")
     ap.add_argument("--staged", action="store_true", help="scan only git-staged files (security checks)")
     ap.add_argument("--files", nargs="*", help="scan only these files")
+    ap.add_argument("--no-descend", action="store_true",
+                    help="do not auto-scan the single project folder inside a wrapper folder")
     ap.add_argument("--fail-on", choices=["critical", "high", "medium", "low", "none"], default="none")
     a = ap.parse_args(argv)
 
@@ -809,6 +860,8 @@ def main(argv=None) -> int:
     if not root.is_dir():
         print(f"repo-guard: not a directory: {root}", file=sys.stderr)
         return 2
+    if not (a.staged or a.files or a.no_descend):
+        root = descend_wrapper(root)
     only = None
     if a.staged:
         out = subprocess.run(["git", "-C", str(root), "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"],

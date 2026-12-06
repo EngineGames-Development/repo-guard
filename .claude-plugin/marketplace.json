@@ -6,13 +6,14 @@
   },
   "metadata": {
     "description": "repo-guard: offline security, license/EULA, privacy and third-party-terms audits for Claude Code.",
-    "version": "0.1.1"
+    "version": "0.1.2"
   },
   "plugins": [
     {
       "name": "repo-guard",
       "source": "./plugins/repo-guard",
-      "description": "Offline security and license/EULA audits for public repos and private projects."
+      "description": "Offline security and license/EULA audits for public repos and private projects.",
+      "license": "MIT"
     }
   ]
 }

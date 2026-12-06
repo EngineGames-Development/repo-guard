@@ -13,7 +13,9 @@ and your rights.
 | [[e.g. account email]] | [[you]] | [[account login]] | [[contract]] | [[until deletion]] |
 <!-- repo-guard fills rows from the data-collection signals it detected in the code. -->
 
-We do not sell your personal data. [[Adjust if you do - CCPA requires opt-out.]]
+[[Choose one: "We do not sell or share your personal data." / Describe any sale of personal data or
+"sharing" for cross-context behavioral advertising, and how to opt out (e.g. a "Do Not Sell or Share
+My Personal Information" link), if the CCPA/CPRA applies to you.]]
 
 ## 2. Third parties / processors
 | Provider | Purpose | Data shared | Their policy |
@@ -33,12 +35,13 @@ delete it.
 
 ## 6. Your rights
 Depending on where you live, you may have rights to access, correct, delete, restrict or object to
-processing, data portability, and to withdraw consent. California residents have rights under the
-CCPA/CPRA. To exercise them contact [[CONTACT_EMAIL]]. You may also complain to your data protection
-authority.
+processing, data portability, and to withdraw consent. To exercise them contact [[CONTACT_EMAIL]].
+[[If the CCPA/CPRA applies to you: describe California residents' rights.]]
+[[If you serve users in the EEA/UK: they may also complain to their data protection authority.]]
 
 ## 7. Security
-We use reasonable technical and organizational measures; no method is 100% secure.
+[[Describe the security measures you actually use, e.g. encryption in transit, access controls.
+Do not claim measures you do not have.]] No method of transmission or storage is 100% secure.
 
 ## 8. Changes
 We will post changes here and update the date above.

@@ -4,7 +4,9 @@
 
 **No warranty.** [[PRODUCT]] is provided "as is", without warranty of any kind, express or implied.
 Use it at your own risk. To the maximum extent permitted by law, [[OWNER]] is not liable for any
-damages arising from its use.
+damages arising from its use. This does not exclude liability that cannot be excluded by law
+(for example for death or personal injury caused by negligence, or fraud) and does not limit
+rights you have as a consumer under mandatory law.
 
 **No affiliation.** [[PRODUCT]] is an independent project and is not affiliated with, endorsed by,
 or sponsored by [[THIRD_PARTY_NAMES]]. All product names, logos and brands are the property of their
